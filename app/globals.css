@@ -1,115 +1,266 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-:root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
-}
+@theme {
+  --color-void: #07061a;
+  --color-ink: #110f2b;
+  --color-bone: #efeae2;
+  --color-haze: #a7a2c4;
+  --color-ember: #ff7a4d;
+  --color-uv: #8f5bff;
+  --color-rose: #ff5c9a;
+  --color-line: rgb(239 234 226 / 0.14);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
-}
+  --font-display: var(--font-unbounded), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
-}
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
-@layer components {
-  .card-box {
-    @apply relative mx-auto flex size-20 rounded-xl border *:relative *:m-auto *:size-7 before:absolute before:inset-0 before:rounded-[11px] before:border-t before:border-white before:bg-gradient-to-b before:from-gray-100 before:shadow dark:border-white/15 dark:bg-gray-900 dark:before:border-white/20 dark:before:from-white/10 dark:before:to-transparent dark:before:shadow-gray-950;
+  --animate-marquee: marquee 28s linear infinite;
+  --animate-pulse-dot: pulse-dot 2.4s ease-out infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
   }
 
-  .card-box-hover {
-    @apply absolute inset-0 aspect-video -translate-y-1/2 rounded-full border bg-gradient-to-b from-blue-500 to-white opacity-25 blur-2xl duration-300 group-hover:-translate-y-1/4 dark:from-white dark:to-white dark:opacity-5 dark:group-hover:opacity-10;
-  }
-
-  .flex-center {
-    @apply flex items-center justify-center;
-  }
-
-  @keyframes pulse {
+  @keyframes pulse-dot {
     0% {
-      transform: scale(0.9);
-      opacity: 0.7;
+      box-shadow: 0 0 0 0 rgb(74 222 128 / 0.55);
     }
-    50% {
-      transform: scale(1);
-      opacity: 1;
-    }
+    70%,
     100% {
-      transform: scale(0.9);
-      opacity: 0.7;
+      box-shadow: 0 0 0 0.5rem rgb(74 222 128 / 0);
     }
-  }
-
-  /* Apply the pulsating animation to the dot */
-  .dot {
-    animation: pulse 2s infinite;
-  }
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
   }
 }
 
 @layer base {
-  #__next {
-    @apply contents;
+  html {
+    background: var(--color-void);
+    color: var(--color-bone);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem;
   }
 
-  html {
-    @apply h-full scroll-smooth antialiased;
+  /* Native smooth scrolling is the fallback when Lenis is not running. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.lenis) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /*
+   * The page is locked while the preloader is up. If scripts fail to run the
+   * lock releases itself, so content is never trapped behind the overlay.
+   */
+  html[data-loading] {
+    overflow: hidden;
+    animation: release-lock 0s 8s forwards;
   }
 
   body {
-    @apply flex h-full flex-col text-stone-600;
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-x: clip;
   }
 
-  main {
-    @apply grow;
+  ::selection {
+    background: var(--color-ember);
+    color: var(--color-void);
   }
 
-  .section {
-    @apply py-24;
+  :focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 4px;
+    border-radius: 2px;
   }
 
-  .container {
-    @apply mx-auto max-w-5xl px-4 sm:px-6 lg:px-8;
+  @keyframes release-lock {
+    to {
+      overflow: auto;
+    }
   }
 
-  .title {
-    @apply font-bold tracking-tight;
+  @keyframes hide-overlay {
+    to {
+      visibility: hidden;
+      opacity: 0;
+    }
   }
 }
 
-/* All your tailwind definitions with @apply rules are here */
+/* Page gutter + max width. */
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 96rem;
+  padding-inline: 1.25rem;
 
-/* If the user prefers dark mode, 
-we of course apply color-scheme: dark, as usual */
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
   }
 }
 
-/* If the user prefers light mode, 
-we still enforce color-scheme: dark, despite the user preference */
-@media (prefers-color-scheme: light) {
-  html {
-    color-scheme: dark;
+/* Small mono caption, used for axis-style labels. */
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@utility text-gradient {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-ember),
+    var(--color-uv)
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+@layer components {
+  /* ---- WebGL backdrop ------------------------------------------------ */
+  .scene-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        60% 50% at 78% 28%,
+        rgb(143 91 255 / 0.16),
+        transparent 70%
+      ),
+      radial-gradient(
+        50% 45% at 12% 85%,
+        rgb(255 122 77 / 0.1),
+        transparent 70%
+      ),
+      var(--color-void);
+  }
+
+  .scene-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  .scene-canvas[data-ready="true"] {
+    opacity: 1;
+  }
+
+  /* ---- Preloader ----------------------------------------------------- */
+  .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--color-void);
+    animation: hide-overlay 0.4s 8s forwards;
+  }
+
+  /* ---- Buttons ------------------------------------------------------- */
+  .button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    overflow: hidden;
+    border-radius: 999px;
+    border: 1px solid var(--color-bone);
+    padding: 0.95rem 1.6rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    isolation: isolate;
+    transition: color 0.45s var(--ease-out-expo);
+  }
+
+  .button::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--color-bone);
+    transform: translateY(101%);
+    transition: transform 0.55s var(--ease-out-expo);
+  }
+
+  .button-solid {
+    color: var(--color-void);
+  }
+
+  .button-solid::before {
+    transform: none;
+  }
+
+  .button-solid::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(100deg, var(--color-ember), var(--color-uv));
+    transform: translateY(101%);
+    transition: transform 0.55s var(--ease-out-expo);
+  }
+
+  @media (hover: hover) {
+    .button:hover {
+      color: var(--color-void);
+    }
+
+    .button:hover::before,
+    .button-solid:hover::after {
+      transform: none;
+    }
+  }
+
+  /* An underline that wipes in from the left on hover. */
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
+    padding-bottom: 2px;
+    transition: background-size 0.5s var(--ease-out-expo);
+  }
+
+  @media (hover: hover) {
+    .link-underline:hover {
+      background-size: 100% 1px;
+    }
+  }
+
+  .link-underline[aria-current="true"] {
+    background-size: 100% 1px;
+  }
+
+  /* SplitText line masks need a little room for descenders. */
+  .split-line {
+    padding-bottom: 0.08em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
