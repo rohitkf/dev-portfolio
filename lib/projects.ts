@@ -32,6 +32,7 @@ type EntriesResponse = {
       liveDemoUrl?: string
       githubRepoUrl?: string
       kaggleUrl?: string
+      featuredOrder?: number
     }
   }[]
   includes?: { Asset?: { sys: { id: string }; fields: AssetFields }[] }
@@ -127,7 +128,18 @@ export async function getProjects(): Promise<Project[]> {
     (data.includes?.Asset ?? []).map((asset) => [asset.sys.id, asset.fields])
   )
 
-  return data.items.map(({ sys, fields }) => {
+  // Lowest "Featured order" first; entries without one keep Contentful's
+  // order and follow the numbered ones.
+  const items = data.items.toSorted((a, b) => {
+    const first = a.fields.featuredOrder
+    const second = b.fields.featuredOrder
+    if (first === second) return 0
+    if (first === undefined) return 1
+    if (second === undefined) return -1
+    return first - second
+  })
+
+  return items.map(({ sys, fields }) => {
     const asset = fields.image ? assets.get(fields.image.sys.id) : undefined
     const file = asset?.file
     const size = file?.details?.image

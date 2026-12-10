@@ -59,7 +59,8 @@ project list, so a fresh clone still runs.
 | Colours and fonts             | `@theme` in `app/globals.css`, `app/layout.tsx` |
 
 Projects are cached and refreshed about once an hour, so publishing in
-Contentful needs no redeploy.
+Contentful needs no redeploy. They are shown lowest "Featured order" first;
+entries without a number come after the numbered ones.
 
 ## How the motion works
 
