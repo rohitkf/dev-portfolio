@@ -44,8 +44,8 @@ export function Hud() {
       data-intro="fade"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40"
     >
-      {/* Scrim: page content fades out under the labels instead of colliding. */}
-      <div className="hidden bg-linear-to-t from-void via-void/85 to-transparent pt-12 md:block">
+      {/* Scrim: solid behind the labels, fading out above them. */}
+      <div className="hidden bg-linear-to-t from-void from-45% to-transparent pt-16 md:block">
         <div className="wrap flex items-end justify-between pb-5">
           <p className="label text-haze">
             Fig. {index + 1} / {sections.length}
