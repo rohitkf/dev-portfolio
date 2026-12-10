@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# rohitkf.dev
 
-## Getting Started
+Portfolio of Rohit Kochikkat Francis, AI engineer. A single page with a
+scroll-driven WebGL point cloud behind it: 26,000 points that re-form into a
+different mathematical shape for each section.
 
-First, run the development server:
+## Stack
+
+| Area      | Choice                                                         |
+| --------- | -------------------------------------------------------------- |
+| Framework | Next.js 16 (App Router, Cache Components, Turbopack), React 19 |
+| Language  | TypeScript, strict                                             |
+| Styling   | Tailwind CSS 4, tokens in `app/globals.css`                    |
+| 3D        | three.js, one custom shader (`components/scene`)               |
+| Motion    | GSAP (ScrollTrigger, SplitText) + Lenis smooth scrolling       |
+| Content   | Contentful for projects; everything else in `lib/`             |
+| Hosting   | Vercel, with Analytics and Speed Insights                      |
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+corepack enable
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+pnpm install
+```
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```bash
+pnpm dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+Other scripts: `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm typecheck`,
+`pnpm format`.
 
-## Learn More
+## Environment
 
-To learn more about Next.js, take a look at the following resources:
+Copy `.env.example` to `.env.local`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable                  | Required | Purpose                                          |
+| ------------------------- | -------- | ------------------------------------------------ |
+| `CONTENTFUL_SPACE_ID`     | No       | Space holding the `productPage` entries          |
+| `CONTENTFUL_ACCESS_TOKEN` | No       | Content Delivery API token                       |
+| `CONTENTFUL_ENVIRONMENT`  | No       | Defaults to `master`                             |
+| `NEXT_PUBLIC_SITE_URL`    | No       | Canonical URL; defaults to `https://rohitkf.dev` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+Without the Contentful variables the work section shows a short built-in
+project list, so a fresh clone still runs.
 
-## Deploy on Vercel
+## Editing content
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| To change                     | Edit                                            |
+| ----------------------------- | ----------------------------------------------- |
+| Name, role, email, links      | `lib/site.ts`                                   |
+| "Open to work" badge and copy | `openToWork` in `lib/site.ts`                   |
+| Journey, skills, recognition  | `lib/content.ts`                                |
+| Projects                      | Contentful (`productPage` entries)              |
+| CV download                   | Replace `public/rohit-kf-cv.pdf`                |
+| Colours and fonts             | `@theme` in `app/globals.css`, `app/layout.tsx` |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+Projects are cached and refreshed about once an hour, so publishing in
+Contentful needs no redeploy.
+
+## How the motion works
+
+- **Point cloud** (`components/scene`). `shapes.ts` generates six target
+  shapes of equal size: a sinc surface, a Lorenz attractor, a double helix,
+  four clusters, a polar grid and a torus. The vertex shader blends between
+  neighbouring shapes; `point-cloud.ts` maps scroll position to that blend.
+  Sections opt in with `data-scene`, in the same order as the shapes.
+- **Page motion** (`components/motion/ScrollAnimations.tsx`). Sections stay
+  server components and opt in with data attributes (`data-split`,
+  `data-reveal`, `data-scrub-words`, …), documented at the top of that file.
+- **Preloader** waits for fonts and the scene, then fires an `intro:done`
+  signal (`lib/signals.ts`) that starts the hero animation and the cloud's
+  reveal.
+
+Nothing is hidden in CSS waiting for JavaScript. With scripts disabled, or
+with `prefers-reduced-motion`, the page renders complete and static. three.js
+is loaded on demand and the site works without WebGL.
